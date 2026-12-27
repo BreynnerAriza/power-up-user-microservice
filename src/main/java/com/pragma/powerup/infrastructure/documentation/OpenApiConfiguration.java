@@ -12,16 +12,19 @@ import org.springframework.context.annotation.Configuration;
 public class OpenApiConfiguration {
 
     @Bean
-    public OpenAPI customOpenApi(@Value("${appdescription}") String appDescription,
-                                 @Value("${appversion}") String appVersion){
+    public OpenAPI customOpenApi(
+            @Value("${app.description:User Microservice API}") String appDescription,
+            @Value("${app.version:1.0.0}") String appVersion
+    ) {
         return new OpenAPI()
-            .components(new Components())
-            .info(new Info()
-                .title("Hexagonal Power-up API")
-                .version(appVersion)
-                .description(appDescription)
-                .termsOfService("http://swagger.io/terms/")
-                .license(new License().name("Apache 2.0").url("http://springdoc.org"))
-            );
+                .components(new Components())
+                .info(new Info()
+                        .title("Power-up User Microservice API")
+                        .version(appVersion)
+                        .description(appDescription)
+                        .termsOfService("http://swagger.io/terms/")
+                        .license(new License().name("Apache 2.0").url("http://springdoc.org"))
+                );
     }
+
 }

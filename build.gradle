@@ -32,8 +32,14 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation 'org.mockito:mockito-core'
+	testImplementation 'org.mockito:mockito-junit-jupiter'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	testImplementation 'org.springframework.security:spring-security-test'
 
 	runtimeOnly 'org.postgresql:postgresql'
+	implementation 'org.flywaydb:flyway-core'
 
 	implementation "org.mapstruct:mapstruct:${mapstructVersion}"
 	compileOnly "org.projectlombok:lombok:${lombokVersion}"
@@ -44,10 +50,57 @@ dependencies {
 	implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${openApiVersion}"
 }
 
-tasks.named('test') {
-	useJUnitPlatform()
+def jacocoExclusions = [
+	'**/UserMicroserviceApplication.class',
+	'**/infrastructure/configuration/**',
+	'**/infrastructure/documentation/**',
+	'**/application/openapi/**',
+	'**/application/dto/**',
+	'**/infrastructure/out/jpa/entity/**',
+	'**/domain/constants/**',
+	'**/*MapperImpl.class'
+]
+
+jacoco {
+	toolVersion = '0.8.11'
 }
 
-test {
-	finalizedBy jacocoTestReport
+tasks.named('test') {
+	useJUnitPlatform()
+	finalizedBy tasks.named('jacocoTestReport')
+}
+
+tasks.named('jacocoTestReport') {
+	dependsOn tasks.named('test')
+	reports {
+		xml.required = true
+		html.required = true
+	}
+	classDirectories.setFrom(
+		sourceSets.main.output.classesDirs.collect {
+			fileTree(dir: it, exclude: jacocoExclusions)
+		}
+	)
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+	dependsOn tasks.named('test')
+	classDirectories.setFrom(
+		sourceSets.main.output.classesDirs.collect {
+			fileTree(dir: it, exclude: jacocoExclusions)
+		}
+	)
+	violationRules {
+		rule {
+			limit {
+				counter = 'LINE'
+				value = 'COVEREDRATIO'
+				minimum = 0.80
+			}
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('jacocoTestCoverageVerification')
 }
