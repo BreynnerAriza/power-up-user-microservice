@@ -15,29 +15,29 @@ import java.time.LocalDate;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = UserSchemaConstants.SCHEMA_OWNER_CREATED_RESPONSE_DESCRIPTION)
+@Schema(description = UserSchemaConstants.Dtos.OWNER_CREATED_RESPONSE_DESCRIPTION)
 public class OwnerCreatedResponseDto {
 
-    @Schema(description = UserSchemaConstants.SCHEMA_ID_DESCRIPTION, example = UserSchemaConstants.SCHEMA_ID_EXAMPLE)
+    @Schema(description = UserSchemaConstants.Fields.ID_DESCRIPTION, example = UserSchemaConstants.Fields.ID_EXAMPLE)
     private Long id;
 
-    @Schema(description = UserSchemaConstants.SCHEMA_NAME_DESCRIPTION, example = UserSchemaConstants.SCHEMA_NAME_EXAMPLE)
+    @Schema(description = UserSchemaConstants.Fields.NAME_DESCRIPTION, example = UserSchemaConstants.Fields.NAME_EXAMPLE)
     private String name;
 
-    @Schema(description = UserSchemaConstants.SCHEMA_LASTNAME_DESCRIPTION, example = UserSchemaConstants.SCHEMA_LASTNAME_EXAMPLE)
+    @Schema(description = UserSchemaConstants.Fields.LASTNAME_DESCRIPTION, example = UserSchemaConstants.Fields.LASTNAME_EXAMPLE)
     private String lastname;
 
-    @Schema(description = UserSchemaConstants.SCHEMA_DNI_DESCRIPTION, example = UserSchemaConstants.SCHEMA_DNI_EXAMPLE)
+    @Schema(description = UserSchemaConstants.Fields.DNI_DESCRIPTION, example = UserSchemaConstants.Fields.DNI_EXAMPLE)
     private String dni;
 
-    @Schema(description = UserSchemaConstants.SCHEMA_PHONE_DESCRIPTION, example = UserSchemaConstants.SCHEMA_PHONE_EXAMPLE)
+    @Schema(description = UserSchemaConstants.Fields.PHONE_DESCRIPTION, example = UserSchemaConstants.Fields.PHONE_EXAMPLE)
     private String phone;
 
-    @JsonFormat(pattern = UserConstants.DATE_FORMAT)
-    @Schema(description = UserSchemaConstants.SCHEMA_BIRTHDATE_DESCRIPTION, example = UserSchemaConstants.SCHEMA_BIRTHDATE_EXAMPLE, type = "string")
+    @JsonFormat(pattern = UserConstants.Rules.DATE_FORMAT)
+    @Schema(description = UserSchemaConstants.Fields.BIRTHDATE_DESCRIPTION, example = UserSchemaConstants.Fields.BIRTHDATE_EXAMPLE, type = "string")
     private LocalDate birthDate;
 
-    @Schema(description = UserSchemaConstants.SCHEMA_EMAIL_DESCRIPTION, example = UserSchemaConstants.SCHEMA_EMAIL_EXAMPLE)
+    @Schema(description = UserSchemaConstants.Fields.EMAIL_DESCRIPTION, example = UserSchemaConstants.Fields.EMAIL_EXAMPLE)
     private String email;
 
 }

@@ -10,4 +10,8 @@ public interface IUserPersistencePort {
 
     boolean existsEmail(String email);
 
+    boolean existsById(Long id);
+
+    boolean existsByIdAndRoleName(Long id, String roleName);
+
 }

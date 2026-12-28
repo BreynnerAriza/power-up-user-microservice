@@ -2,6 +2,7 @@ package com.pragma.powerup.domain.usecase;
 
 import com.pragma.powerup.domain.constants.RoleConstants;
 import com.pragma.powerup.domain.constants.UserConstants;
+import com.pragma.powerup.domain.exception.DomainErrorCode;
 import com.pragma.powerup.domain.exception.InvalidDataException;
 import com.pragma.powerup.domain.exception.ResourceAlreadyExistsException;
 import com.pragma.powerup.domain.exception.ResourceNotFoundException;
@@ -21,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -94,7 +96,7 @@ class UserUseCaseTest {
                 () -> userUseCase.saveOwner(user)
         );
 
-        assertEquals(UserConstants.USER_DATA_REQUIRED_MESSAGE, exception.getMessage());
+        assertEquals(UserConstants.ErrorMessages.USER_DATA_REQUIRED, exception.getMessage());
         verifyNoInteractions(userPersistencePort, rolePersistencePort, passwordEncoderPort);
     }
 
@@ -102,14 +104,14 @@ class UserUseCaseTest {
     @DisplayName("Should throw InvalidDataException without calling ports when user data is invalid")
     void saveOwner_ShouldThrowInvalidDataException_WhenUserDataIsInvalid() {
         UserModel user = buildValidUser();
-        user.setBirthDate(LocalDate.now().minusYears(UserConstants.AGE_ADULT).plusDays(1));
+        user.setBirthDate(LocalDate.now().minusYears(UserConstants.Rules.AGE_ADULT).plusDays(1));
 
         InvalidDataException exception = assertThrows(
                 InvalidDataException.class,
                 () -> userUseCase.saveOwner(user)
         );
 
-        assertTrue(exception.getErrors().contains(UserConstants.USER_UNDERAGE_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.USER_UNDERAGE));
         verifyNoInteractions(userPersistencePort, rolePersistencePort, passwordEncoderPort);
     }
 
@@ -124,8 +126,9 @@ class UserUseCaseTest {
                 () -> userUseCase.saveOwner(user)
         );
 
+        assertEquals(DomainErrorCode.DNI_ALREADY_EXISTS, exception.getCode());
         assertEquals(
-                String.format(UserConstants.DNI_ALREADY_EXISTS_MESSAGE, user.getDni()),
+                String.format(UserConstants.ErrorMessages.DNI_ALREADY_EXISTS, user.getDni()),
                 exception.getMessage()
         );
         verify(userPersistencePort).existsDni(user.getDni());
@@ -146,8 +149,9 @@ class UserUseCaseTest {
                 () -> userUseCase.saveOwner(user)
         );
 
+        assertEquals(DomainErrorCode.EMAIL_ALREADY_EXISTS, exception.getCode());
         assertEquals(
-                String.format(UserConstants.EMAIL_ALREADY_EXISTS_MESSAGE, user.getEmail()),
+                String.format(UserConstants.ErrorMessages.EMAIL_ALREADY_EXISTS, user.getEmail()),
                 exception.getMessage()
         );
         verify(userPersistencePort).existsDni(user.getDni());
@@ -169,6 +173,7 @@ class UserUseCaseTest {
                 () -> userUseCase.saveOwner(user)
         );
 
+        assertEquals(DomainErrorCode.ROLE_NOT_FOUND, exception.getCode());
         assertEquals(
                 String.format(RoleConstants.ROLE_NOT_FOUND_MESSAGE, RoleConstants.ROLE_OWNER),
                 exception.getMessage()
@@ -178,6 +183,90 @@ class UserUseCaseTest {
         verify(rolePersistencePort).findByName(RoleConstants.ROLE_OWNER);
         verify(userPersistencePort, never()).saveUser(any());
         verifyNoInteractions(passwordEncoderPort);
+    }
+
+    @Test
+    @DisplayName("Should return true when user exists and has owner role")
+    void isOwner_ShouldReturnTrue_WhenUserExistsAndHasOwnerRole() {
+        Long userId = 1L;
+        when(userPersistencePort.existsById(userId)).thenReturn(true);
+        when(userPersistencePort.existsByIdAndRoleName(userId, RoleConstants.ROLE_OWNER)).thenReturn(true);
+
+        boolean result = userUseCase.isOwner(userId);
+
+        assertTrue(result);
+        verify(userPersistencePort).existsById(userId);
+        verify(userPersistencePort).existsByIdAndRoleName(userId, RoleConstants.ROLE_OWNER);
+    }
+
+    @Test
+    @DisplayName("Should return false when user exists and does not have owner role")
+    void isOwner_ShouldReturnFalse_WhenUserExistsAndDoesNotHaveOwnerRole() {
+        Long userId = 1L;
+        when(userPersistencePort.existsById(userId)).thenReturn(true);
+        when(userPersistencePort.existsByIdAndRoleName(userId, RoleConstants.ROLE_OWNER)).thenReturn(false);
+
+        boolean result = userUseCase.isOwner(userId);
+
+        assertFalse(result);
+        verify(userPersistencePort).existsById(userId);
+        verify(userPersistencePort).existsByIdAndRoleName(userId, RoleConstants.ROLE_OWNER);
+    }
+
+    @Test
+    @DisplayName("Should throw InvalidDataException without calling ports when user id is null")
+    void isOwner_ShouldThrowInvalidDataException_WhenUserIdIsNull() {
+        InvalidDataException exception = assertThrows(
+                InvalidDataException.class,
+                () -> userUseCase.isOwner(null)
+        );
+
+        assertEquals(UserConstants.ErrorMessages.USER_ID_INVALID, exception.getMessage());
+        verifyNoInteractions(userPersistencePort, rolePersistencePort, passwordEncoderPort);
+    }
+
+    @Test
+    @DisplayName("Should throw InvalidDataException without calling ports when user id is zero")
+    void isOwner_ShouldThrowInvalidDataException_WhenUserIdIsZero() {
+        InvalidDataException exception = assertThrows(
+                InvalidDataException.class,
+                () -> userUseCase.isOwner(0L)
+        );
+
+        assertEquals(UserConstants.ErrorMessages.USER_ID_INVALID, exception.getMessage());
+        verifyNoInteractions(userPersistencePort, rolePersistencePort, passwordEncoderPort);
+    }
+
+    @Test
+    @DisplayName("Should throw InvalidDataException without calling ports when user id is negative")
+    void isOwner_ShouldThrowInvalidDataException_WhenUserIdIsNegative() {
+        InvalidDataException exception = assertThrows(
+                InvalidDataException.class,
+                () -> userUseCase.isOwner(-1L)
+        );
+
+        assertEquals(UserConstants.ErrorMessages.USER_ID_INVALID, exception.getMessage());
+        verifyNoInteractions(userPersistencePort, rolePersistencePort, passwordEncoderPort);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when user does not exist")
+    void isOwner_ShouldThrowResourceNotFoundException_WhenUserDoesNotExist() {
+        Long userId = 99L;
+        when(userPersistencePort.existsById(userId)).thenReturn(false);
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> userUseCase.isOwner(userId)
+        );
+
+        assertEquals(DomainErrorCode.USER_NOT_FOUND, exception.getCode());
+        assertEquals(
+                String.format(UserConstants.ErrorMessages.USER_NOT_FOUND, userId),
+                exception.getMessage()
+        );
+        verify(userPersistencePort).existsById(userId);
+        verify(userPersistencePort, never()).existsByIdAndRoleName(any(), any());
     }
 
     private UserModel buildValidUser() {

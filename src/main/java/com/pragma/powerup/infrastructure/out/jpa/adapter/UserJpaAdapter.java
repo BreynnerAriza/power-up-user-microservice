@@ -30,4 +30,14 @@ public class UserJpaAdapter implements IUserPersistencePort {
         return userRepository.existsByEmailIgnoreCase(email);
     }
 
+    @Override
+    public boolean existsById(Long id) {
+        return userRepository.existsById(id);
+    }
+
+    @Override
+    public boolean existsByIdAndRoleName(Long id, String roleName) {
+        return userRepository.existsByIdAndRoleNameIgnoreCase(id, roleName);
+    }
+
 }

@@ -51,7 +51,7 @@ class UserValidatorTest {
     @DisplayName("Should pass validation when user is exactly 18 years old today")
     void validateNewUser_ShouldNotThrow_WhenUserIsExactly18YearsOld() {
         UserModel user = buildValidUser();
-        user.setBirthDate(LocalDate.now().minusYears(UserConstants.AGE_ADULT));
+        user.setBirthDate(LocalDate.now().minusYears(UserConstants.Rules.AGE_ADULT));
 
         assertDoesNotThrow(() -> UserValidator.validateNewUser(user));
     }
@@ -77,7 +77,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.USER_DATA_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.USER_DATA_REQUIRED));
     }
 
     @ParameterizedTest
@@ -94,7 +94,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.NAME_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.NAME_REQUIRED));
     }
 
     @ParameterizedTest
@@ -111,7 +111,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.LASTNAME_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.LASTNAME_REQUIRED));
     }
 
     @ParameterizedTest
@@ -128,7 +128,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.DNI_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.DNI_REQUIRED));
     }
 
     @ParameterizedTest
@@ -144,7 +144,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.DNI_INVALID_FORMAT_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.DNI_INVALID_FORMAT));
     }
 
     @ParameterizedTest
@@ -161,7 +161,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.PHONE_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.PHONE_REQUIRED));
     }
 
     @ParameterizedTest
@@ -177,7 +177,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.PHONE_INVALID_FORMAT_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.PHONE_INVALID_FORMAT));
     }
 
     @Test
@@ -192,7 +192,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.BIRTHDATE_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.BIRTHDATE_REQUIRED));
     }
 
     @Test
@@ -207,7 +207,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.BIRTHDATE_FUTURE_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.BIRTHDATE_FUTURE));
     }
 
     @Test
@@ -222,14 +222,14 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.USER_UNDERAGE_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.USER_UNDERAGE));
     }
 
     @Test
     @DisplayName("Should throw InvalidDataException when user is underage")
     void validateNewUser_ShouldThrowException_WhenUserIsUnderage() {
         UserModel user = buildValidUser();
-        user.setBirthDate(LocalDate.now().minusYears(UserConstants.AGE_ADULT).plusDays(1));
+        user.setBirthDate(LocalDate.now().minusYears(UserConstants.Rules.AGE_ADULT).plusDays(1));
 
         InvalidDataException exception = assertThrows(
                 InvalidDataException.class,
@@ -237,7 +237,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.USER_UNDERAGE_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.USER_UNDERAGE));
     }
 
     @ParameterizedTest
@@ -254,7 +254,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.EMAIL_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.EMAIL_REQUIRED));
     }
 
     @ParameterizedTest
@@ -270,7 +270,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.EMAIL_INVALID_FORMAT_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.EMAIL_INVALID_FORMAT));
     }
 
     @ParameterizedTest
@@ -287,7 +287,7 @@ class UserValidatorTest {
         );
 
         assertEquals(1, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.PASSWORD_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.PASSWORD_REQUIRED));
     }
 
     @Test
@@ -301,13 +301,13 @@ class UserValidatorTest {
         );
 
         assertEquals(7, exception.getErrors().size());
-        assertTrue(exception.getErrors().contains(UserConstants.NAME_REQUIRED_MESSAGE));
-        assertTrue(exception.getErrors().contains(UserConstants.LASTNAME_REQUIRED_MESSAGE));
-        assertTrue(exception.getErrors().contains(UserConstants.DNI_REQUIRED_MESSAGE));
-        assertTrue(exception.getErrors().contains(UserConstants.PHONE_REQUIRED_MESSAGE));
-        assertTrue(exception.getErrors().contains(UserConstants.BIRTHDATE_REQUIRED_MESSAGE));
-        assertTrue(exception.getErrors().contains(UserConstants.EMAIL_REQUIRED_MESSAGE));
-        assertTrue(exception.getErrors().contains(UserConstants.PASSWORD_REQUIRED_MESSAGE));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.NAME_REQUIRED));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.LASTNAME_REQUIRED));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.DNI_REQUIRED));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.PHONE_REQUIRED));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.BIRTHDATE_REQUIRED));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.EMAIL_REQUIRED));
+        assertTrue(exception.getErrors().contains(UserConstants.ErrorMessages.PASSWORD_REQUIRED));
     }
 
     private UserModel buildValidUser() {

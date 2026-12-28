@@ -7,4 +7,6 @@ public interface IUserHandler {
 
     OwnerCreatedResponseDto createOwner(CreateOwnerRequestDto createOwnerRequestDto);
 
+    boolean isOwner(Long userId);
+
 }

@@ -25,4 +25,9 @@ public class UserHandler implements IUserHandler {
         return userResponseMapper.toOwnerCreatedResponseDto(userModel);
     }
 
+    @Override
+    public boolean isOwner(Long userId) {
+        return userServicePort.isOwner(userId);
+    }
+
 }

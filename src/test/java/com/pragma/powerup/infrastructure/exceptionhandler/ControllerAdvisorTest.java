@@ -2,6 +2,7 @@ package com.pragma.powerup.infrastructure.exceptionhandler;
 
 import com.pragma.powerup.domain.constants.RoleConstants;
 import com.pragma.powerup.domain.constants.UserConstants;
+import com.pragma.powerup.domain.exception.DomainErrorCode;
 import com.pragma.powerup.domain.exception.InvalidDataException;
 import com.pragma.powerup.domain.exception.ResourceAlreadyExistsException;
 import com.pragma.powerup.domain.exception.ResourceNotFoundException;
@@ -16,6 +17,7 @@ import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -35,7 +37,7 @@ class ControllerAdvisorTest {
     @DisplayName("Should return 404 problem detail when ResourceNotFoundException is thrown")
     void handleResourceNotFoundException_ShouldReturn404_WhenExceptionIsThrown() {
         String message = String.format(RoleConstants.ROLE_NOT_FOUND_MESSAGE, RoleConstants.ROLE_OWNER);
-        ResourceNotFoundException exception = new ResourceNotFoundException(message);
+        ResourceNotFoundException exception = new ResourceNotFoundException(DomainErrorCode.ROLE_NOT_FOUND, message);
 
         ResponseEntity<ProblemDetail> response = controllerAdvisor.handleResourceNotFoundException(exception);
 
@@ -46,14 +48,15 @@ class ControllerAdvisorTest {
         assertEquals(ExceptionResponse.RESOURCE_NOT_FOUND.getTypeUri(), response.getBody().getType());
         assertEquals(message, response.getBody().getDetail());
         assertNotNull(response.getBody().getProperties());
+        assertEquals(DomainErrorCode.ROLE_NOT_FOUND.name(), response.getBody().getProperties().get("code"));
         assertNotNull(response.getBody().getProperties().get("timestamp"));
     }
 
     @Test
     @DisplayName("Should return 409 problem detail when ResourceAlreadyExistsException is thrown")
     void handleResourceAlreadyExistsException_ShouldReturn409_WhenExceptionIsThrown() {
-        String message = String.format(UserConstants.EMAIL_ALREADY_EXISTS_MESSAGE, "juan.perez@example.com");
-        ResourceAlreadyExistsException exception = new ResourceAlreadyExistsException(message);
+        String message = String.format(UserConstants.ErrorMessages.EMAIL_ALREADY_EXISTS, "juan.perez@example.com");
+        ResourceAlreadyExistsException exception = new ResourceAlreadyExistsException(DomainErrorCode.EMAIL_ALREADY_EXISTS, message);
 
         ResponseEntity<ProblemDetail> response = controllerAdvisor.handleResourceAlreadyExistsException(exception);
 
@@ -64,13 +67,14 @@ class ControllerAdvisorTest {
         assertEquals(ExceptionResponse.RESOURCE_ALREADY_EXISTS.getTypeUri(), response.getBody().getType());
         assertEquals(message, response.getBody().getDetail());
         assertNotNull(response.getBody().getProperties());
+        assertEquals(DomainErrorCode.EMAIL_ALREADY_EXISTS.name(), response.getBody().getProperties().get("code"));
         assertNotNull(response.getBody().getProperties().get("timestamp"));
     }
 
     @Test
     @DisplayName("Should return 400 problem detail when InvalidDataException is thrown")
     void handleInvalidDataException_ShouldReturn400_WhenExceptionIsThrown() {
-        InvalidDataException exception = new InvalidDataException(UserConstants.USER_UNDERAGE_MESSAGE);
+        InvalidDataException exception = new InvalidDataException(UserConstants.ErrorMessages.USER_UNDERAGE);
 
         ResponseEntity<ProblemDetail> response = controllerAdvisor.handleInvalidDataException(exception);
 
@@ -79,8 +83,9 @@ class ControllerAdvisorTest {
         assertEquals(HttpStatus.BAD_REQUEST.value(), response.getBody().getStatus());
         assertEquals(ExceptionResponse.INVALID_DATA.getTitle(), response.getBody().getTitle());
         assertEquals(ExceptionResponse.INVALID_DATA.getTypeUri(), response.getBody().getType());
-        assertEquals(UserConstants.USER_UNDERAGE_MESSAGE, response.getBody().getDetail());
+        assertEquals(UserConstants.ErrorMessages.USER_UNDERAGE, response.getBody().getDetail());
         assertNotNull(response.getBody().getProperties());
+        assertEquals(DomainErrorCode.INVALID_USER_DATA.name(), response.getBody().getProperties().get("code"));
         assertNotNull(response.getBody().getProperties().get("timestamp"));
     }
 
@@ -88,8 +93,8 @@ class ControllerAdvisorTest {
     @DisplayName("Should return 400 problem detail with joined field errors when MethodArgumentNotValidException is thrown")
     void handleMethodArgumentNotValidException_ShouldReturn400_WhenFieldErrorsExist() {
         BindingResult bindingResult = new BeanPropertyBindingResult(new Object(), "createOwnerRequestDto");
-        bindingResult.addError(new FieldError("createOwnerRequestDto", "name", UserConstants.NAME_REQUIRED_MESSAGE));
-        bindingResult.addError(new FieldError("createOwnerRequestDto", "email", UserConstants.EMAIL_INVALID_FORMAT_MESSAGE));
+        bindingResult.addError(new FieldError("createOwnerRequestDto", "name", UserConstants.ErrorMessages.NAME_REQUIRED));
+        bindingResult.addError(new FieldError("createOwnerRequestDto", "email", UserConstants.ErrorMessages.EMAIL_INVALID_FORMAT));
         MethodArgumentNotValidException exception = mock(MethodArgumentNotValidException.class);
         when(exception.getBindingResult()).thenReturn(bindingResult);
 
@@ -101,10 +106,11 @@ class ControllerAdvisorTest {
         assertEquals(ExceptionResponse.VALIDATION_ERROR.getTitle(), response.getBody().getTitle());
         assertEquals(ExceptionResponse.VALIDATION_ERROR.getTypeUri(), response.getBody().getType());
         assertEquals(
-                UserConstants.NAME_REQUIRED_MESSAGE + ", " + UserConstants.EMAIL_INVALID_FORMAT_MESSAGE,
+                UserConstants.ErrorMessages.NAME_REQUIRED + ", " + UserConstants.ErrorMessages.EMAIL_INVALID_FORMAT,
                 response.getBody().getDetail()
         );
         assertNotNull(response.getBody().getProperties());
+        assertEquals(ExceptionResponse.VALIDATION_ERROR.name(), response.getBody().getProperties().get("code"));
         assertNotNull(response.getBody().getProperties().get("timestamp"));
     }
 
@@ -125,6 +131,26 @@ class ControllerAdvisorTest {
                 response.getBody().getDetail()
         );
         assertNotNull(response.getBody().getProperties());
+        assertEquals(ExceptionResponse.MALFORMED_JSON.name(), response.getBody().getProperties().get("code"));
+        assertNotNull(response.getBody().getProperties().get("timestamp"));
+    }
+
+    @Test
+    @DisplayName("Should return 400 problem detail when MethodArgumentTypeMismatchException is thrown")
+    void handleMethodArgumentTypeMismatchException_ShouldReturn400_WhenParameterTypeIsInvalid() {
+        MethodArgumentTypeMismatchException exception = mock(MethodArgumentTypeMismatchException.class);
+        when(exception.getName()).thenReturn("id");
+
+        ResponseEntity<ProblemDetail> response = controllerAdvisor.handleMethodArgumentTypeMismatchException(exception);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getBody().getStatus());
+        assertEquals(ExceptionResponse.INVALID_DATA.getTitle(), response.getBody().getTitle());
+        assertEquals(ExceptionResponse.INVALID_DATA.getTypeUri(), response.getBody().getType());
+        assertEquals("Parameter 'id' has an invalid type or format.", response.getBody().getDetail());
+        assertNotNull(response.getBody().getProperties());
+        assertEquals(ExceptionResponse.INVALID_DATA.name(), response.getBody().getProperties().get("code"));
         assertNotNull(response.getBody().getProperties().get("timestamp"));
     }
 

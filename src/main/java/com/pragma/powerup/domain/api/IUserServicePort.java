@@ -6,4 +6,6 @@ public interface IUserServicePort {
 
     UserModel saveOwner(UserModel userModel);
 
+    boolean isOwner(Long userId);
+
 }
