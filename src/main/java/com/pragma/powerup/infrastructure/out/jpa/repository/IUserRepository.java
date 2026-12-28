@@ -11,4 +11,6 @@ public interface IUserRepository extends JpaRepository<UserEntity, Long> {
 
     boolean existsByDni(String dni);
 
+    boolean existsByIdAndRoleNameIgnoreCase(Long id, String roleName);
+
 }

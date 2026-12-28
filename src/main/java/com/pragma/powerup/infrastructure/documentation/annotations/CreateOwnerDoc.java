@@ -19,35 +19,35 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-@Operation(summary = UserControllerDocConstants.CREATE_OWNER_SUMMARY)
+@Operation(summary = UserControllerDocConstants.CreateOwner.SUMMARY)
 @ApiResponses(value = {
         @ApiResponse(
-                responseCode = UserControllerDocConstants.RESPONSE_201_CODE,
-                description = UserControllerDocConstants.RESPONSE_201_DESCRIPTION,
+                responseCode = UserControllerDocConstants.Common.RESPONSE_201_CODE,
+                description = UserControllerDocConstants.CreateOwner.RESPONSE_201_DESCRIPTION,
                 content = @Content(
                         mediaType = ProblemDetailDocConstants.MEDIA_TYPE_JSON,
                         schema = @Schema(implementation = OwnerCreatedResponseDto.class)
                 )
         ),
         @ApiResponse(
-                responseCode = UserControllerDocConstants.RESPONSE_400_CODE,
-                description = UserControllerDocConstants.RESPONSE_400_DESCRIPTION,
+                responseCode = UserControllerDocConstants.Common.RESPONSE_400_CODE,
+                description = UserControllerDocConstants.Common.RESPONSE_400_DESCRIPTION,
                 content = @Content(
                         mediaType = ProblemDetailDocConstants.MEDIA_TYPE_PROBLEM_JSON,
                         schema = @Schema(implementation = ProblemDetailDoc.class)
                 )
         ),
         @ApiResponse(
-                responseCode = UserControllerDocConstants.RESPONSE_404_CODE,
-                description = UserControllerDocConstants.RESPONSE_404_DESCRIPTION,
+                responseCode = UserControllerDocConstants.Common.RESPONSE_404_CODE,
+                description = UserControllerDocConstants.CreateOwner.RESPONSE_404_DESCRIPTION,
                 content = @Content(
                         mediaType = ProblemDetailDocConstants.MEDIA_TYPE_PROBLEM_JSON,
                         schema = @Schema(implementation = ProblemDetailDoc.class)
                 )
         ),
         @ApiResponse(
-                responseCode = UserControllerDocConstants.RESPONSE_409_CODE,
-                description = UserControllerDocConstants.RESPONSE_409_DESCRIPTION,
+                responseCode = UserControllerDocConstants.Common.RESPONSE_409_CODE,
+                description = UserControllerDocConstants.CreateOwner.RESPONSE_409_DESCRIPTION,
                 content = @Content(
                         mediaType = ProblemDetailDocConstants.MEDIA_TYPE_PROBLEM_JSON,
                         schema = @Schema(implementation = ProblemDetailDoc.class)

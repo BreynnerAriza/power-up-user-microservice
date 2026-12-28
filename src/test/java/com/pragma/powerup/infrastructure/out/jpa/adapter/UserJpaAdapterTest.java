@@ -1,5 +1,6 @@
 package com.pragma.powerup.infrastructure.out.jpa.adapter;
 
+import com.pragma.powerup.domain.constants.RoleConstants;
 import com.pragma.powerup.domain.model.UserModel;
 import com.pragma.powerup.infrastructure.out.jpa.entity.RoleEntity;
 import com.pragma.powerup.infrastructure.out.jpa.entity.UserEntity;
@@ -99,6 +100,50 @@ class UserJpaAdapterTest {
 
         assertFalse(result);
         verify(userRepository).existsByEmailIgnoreCase("juan.perez@example.com");
+    }
+
+    @Test
+    @DisplayName("Should return true when user exists by id in repository")
+    void existsById_ShouldReturnTrue_WhenUserExists() {
+        when(userRepository.existsById(1L)).thenReturn(true);
+
+        boolean result = userJpaAdapter.existsById(1L);
+
+        assertTrue(result);
+        verify(userRepository).existsById(1L);
+    }
+
+    @Test
+    @DisplayName("Should return false when user does not exist by id in repository")
+    void existsById_ShouldReturnFalse_WhenUserDoesNotExist() {
+        when(userRepository.existsById(1L)).thenReturn(false);
+
+        boolean result = userJpaAdapter.existsById(1L);
+
+        assertFalse(result);
+        verify(userRepository).existsById(1L);
+    }
+
+    @Test
+    @DisplayName("Should return true when user exists with given role name ignoring case")
+    void existsByIdAndRoleName_ShouldReturnTrue_WhenUserHasRole() {
+        when(userRepository.existsByIdAndRoleNameIgnoreCase(1L, RoleConstants.ROLE_OWNER)).thenReturn(true);
+
+        boolean result = userJpaAdapter.existsByIdAndRoleName(1L, RoleConstants.ROLE_OWNER);
+
+        assertTrue(result);
+        verify(userRepository).existsByIdAndRoleNameIgnoreCase(1L, RoleConstants.ROLE_OWNER);
+    }
+
+    @Test
+    @DisplayName("Should return false when user does not have given role name")
+    void existsByIdAndRoleName_ShouldReturnFalse_WhenUserDoesNotHaveRole() {
+        when(userRepository.existsByIdAndRoleNameIgnoreCase(1L, RoleConstants.ROLE_OWNER)).thenReturn(false);
+
+        boolean result = userJpaAdapter.existsByIdAndRoleName(1L, RoleConstants.ROLE_OWNER);
+
+        assertFalse(result);
+        verify(userRepository).existsByIdAndRoleNameIgnoreCase(1L, RoleConstants.ROLE_OWNER);
     }
 
     private UserModel buildUserModel(Long id) {

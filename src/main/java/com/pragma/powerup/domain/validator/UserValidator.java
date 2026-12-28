@@ -17,7 +17,7 @@ public class UserValidator {
 
     public static void validateNewUser(UserModel user) {
         if (user == null) {
-            throw new InvalidDataException(UserConstants.USER_DATA_REQUIRED_MESSAGE);
+            throw new InvalidDataException(UserConstants.ErrorMessages.USER_DATA_REQUIRED);
         }
 
         List<String> errors = new ArrayList<>();
@@ -37,56 +37,56 @@ public class UserValidator {
 
     private static void validateName(String name, List<String> errors) {
         if (isNullOrBlank(name)) {
-            errors.add(UserConstants.NAME_REQUIRED_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.NAME_REQUIRED);
         }
     }
 
     private static void validateLastname(String lastname, List<String> errors) {
         if (isNullOrBlank(lastname)) {
-            errors.add(UserConstants.LASTNAME_REQUIRED_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.LASTNAME_REQUIRED);
         }
     }
 
     private static void validateDni(String dni, List<String> errors) {
         if (isNullOrBlank(dni)) {
-            errors.add(UserConstants.DNI_REQUIRED_MESSAGE);
-        } else if (!dni.matches(UserConstants.DNI_REGEX)) {
-            errors.add(UserConstants.DNI_INVALID_FORMAT_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.DNI_REQUIRED);
+        } else if (!dni.matches(UserConstants.Rules.DNI_REGEX)) {
+            errors.add(UserConstants.ErrorMessages.DNI_INVALID_FORMAT);
         }
     }
 
     private static void validatePhone(String phone, List<String> errors) {
         if (isNullOrBlank(phone)) {
-            errors.add(UserConstants.PHONE_REQUIRED_MESSAGE);
-        } else if (!phone.matches(UserConstants.PHONE_REGEX)) {
-            errors.add(UserConstants.PHONE_INVALID_FORMAT_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.PHONE_REQUIRED);
+        } else if (!phone.matches(UserConstants.Rules.PHONE_REGEX)) {
+            errors.add(UserConstants.ErrorMessages.PHONE_INVALID_FORMAT);
         }
     }
 
     private static void validateBirthDate(LocalDate birthDate, List<String> errors) {
         if (birthDate == null) {
-            errors.add(UserConstants.BIRTHDATE_REQUIRED_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.BIRTHDATE_REQUIRED);
         } else if (birthDate.isAfter(LocalDate.now())) {
-            errors.add(UserConstants.BIRTHDATE_FUTURE_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.BIRTHDATE_FUTURE);
         } else {
             int age = Period.between(birthDate, LocalDate.now()).getYears();
-            if (age < UserConstants.AGE_ADULT) {
-                errors.add(UserConstants.USER_UNDERAGE_MESSAGE);
+            if (age < UserConstants.Rules.AGE_ADULT) {
+                errors.add(UserConstants.ErrorMessages.USER_UNDERAGE);
             }
         }
     }
 
     private static void validateEmail(String email, List<String> errors) {
         if (isNullOrBlank(email)) {
-            errors.add(UserConstants.EMAIL_REQUIRED_MESSAGE);
-        } else if (!email.matches(UserConstants.EMAIL_REGEX)) {
-            errors.add(UserConstants.EMAIL_INVALID_FORMAT_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.EMAIL_REQUIRED);
+        } else if (!email.matches(UserConstants.Rules.EMAIL_REGEX)) {
+            errors.add(UserConstants.ErrorMessages.EMAIL_INVALID_FORMAT);
         }
     }
 
     private static void validatePassword(String password, List<String> errors) {
         if (isNullOrBlank(password)) {
-            errors.add(UserConstants.PASSWORD_REQUIRED_MESSAGE);
+            errors.add(UserConstants.ErrorMessages.PASSWORD_REQUIRED);
         }
     }
 

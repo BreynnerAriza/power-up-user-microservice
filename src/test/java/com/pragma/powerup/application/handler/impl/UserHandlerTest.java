@@ -6,7 +6,9 @@ import com.pragma.powerup.application.mapper.IUserRequestMapper;
 import com.pragma.powerup.application.mapper.IUserResponseMapper;
 import com.pragma.powerup.domain.api.IUserServicePort;
 import com.pragma.powerup.domain.constants.UserConstants;
+import com.pragma.powerup.domain.exception.DomainErrorCode;
 import com.pragma.powerup.domain.exception.ResourceAlreadyExistsException;
+import com.pragma.powerup.domain.exception.ResourceNotFoundException;
 import com.pragma.powerup.domain.model.UserModel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,8 +20,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -72,10 +76,11 @@ class UserHandlerTest {
     void createOwner_ShouldPropagateException_WhenServiceThrowsException() {
         CreateOwnerRequestDto requestDto = buildRequestDto();
         UserModel mappedModel = buildUserModel(null, null);
-        String errorMessage = String.format(UserConstants.EMAIL_ALREADY_EXISTS_MESSAGE, requestDto.getEmail());
+        String errorMessage = String.format(UserConstants.ErrorMessages.EMAIL_ALREADY_EXISTS, requestDto.getEmail());
 
         when(userRequestMapper.toUserModel(requestDto)).thenReturn(mappedModel);
-        when(userServicePort.saveOwner(mappedModel)).thenThrow(new ResourceAlreadyExistsException(errorMessage));
+        when(userServicePort.saveOwner(mappedModel))
+                .thenThrow(new ResourceAlreadyExistsException(DomainErrorCode.EMAIL_ALREADY_EXISTS, errorMessage));
 
         ResourceAlreadyExistsException exception = assertThrows(
                 ResourceAlreadyExistsException.class,
@@ -86,6 +91,50 @@ class UserHandlerTest {
         verify(userRequestMapper).toUserModel(requestDto);
         verify(userServicePort).saveOwner(mappedModel);
         verifyNoInteractions(userResponseMapper);
+    }
+
+    @Test
+    @DisplayName("Should return true when service confirms user is an owner")
+    void isOwner_ShouldReturnTrue_WhenServiceReturnsTrue() {
+        Long userId = 1L;
+        when(userServicePort.isOwner(userId)).thenReturn(true);
+
+        boolean result = userHandler.isOwner(userId);
+
+        assertTrue(result);
+        verify(userServicePort).isOwner(userId);
+        verifyNoInteractions(userRequestMapper, userResponseMapper);
+    }
+
+    @Test
+    @DisplayName("Should return false when service indicates user is not an owner")
+    void isOwner_ShouldReturnFalse_WhenServiceReturnsFalse() {
+        Long userId = 1L;
+        when(userServicePort.isOwner(userId)).thenReturn(false);
+
+        boolean result = userHandler.isOwner(userId);
+
+        assertFalse(result);
+        verify(userServicePort).isOwner(userId);
+        verifyNoInteractions(userRequestMapper, userResponseMapper);
+    }
+
+    @Test
+    @DisplayName("Should propagate ResourceNotFoundException when user does not exist")
+    void isOwner_ShouldPropagateException_WhenServiceThrowsResourceNotFoundException() {
+        Long userId = 99L;
+        String errorMessage = String.format(UserConstants.ErrorMessages.USER_NOT_FOUND, userId);
+        when(userServicePort.isOwner(userId))
+                .thenThrow(new ResourceNotFoundException(DomainErrorCode.USER_NOT_FOUND, errorMessage));
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> userHandler.isOwner(userId)
+        );
+
+        assertEquals(errorMessage, exception.getMessage());
+        verify(userServicePort).isOwner(userId);
+        verifyNoInteractions(userRequestMapper, userResponseMapper);
     }
 
     private CreateOwnerRequestDto buildRequestDto() {

@@ -18,39 +18,39 @@ import java.time.LocalDate;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Schema(description = UserSchemaConstants.SCHEMA_CREATE_OWNER_REQUEST_DESCRIPTION)
+@Schema(description = UserSchemaConstants.Dtos.CREATE_OWNER_REQUEST_DESCRIPTION)
 public class CreateOwnerRequestDto {
 
-    @NotBlank(message = UserConstants.NAME_REQUIRED_MESSAGE)
-    @Schema(description = UserSchemaConstants.SCHEMA_NAME_DESCRIPTION, example = UserSchemaConstants.SCHEMA_NAME_EXAMPLE)
+    @NotBlank(message = UserConstants.ErrorMessages.NAME_REQUIRED)
+    @Schema(description = UserSchemaConstants.Fields.NAME_DESCRIPTION, example = UserSchemaConstants.Fields.NAME_EXAMPLE)
     private String name;
 
-    @NotBlank(message = UserConstants.LASTNAME_REQUIRED_MESSAGE)
-    @Schema(description = UserSchemaConstants.SCHEMA_LASTNAME_DESCRIPTION, example = UserSchemaConstants.SCHEMA_LASTNAME_EXAMPLE)
+    @NotBlank(message = UserConstants.ErrorMessages.LASTNAME_REQUIRED)
+    @Schema(description = UserSchemaConstants.Fields.LASTNAME_DESCRIPTION, example = UserSchemaConstants.Fields.LASTNAME_EXAMPLE)
     private String lastname;
 
-    @NotBlank(message = UserConstants.DNI_REQUIRED_MESSAGE)
-    @Pattern(regexp = UserConstants.DNI_REGEX, message = UserConstants.DNI_INVALID_FORMAT_MESSAGE)
-    @Schema(description = UserSchemaConstants.SCHEMA_DNI_DESCRIPTION, example = UserSchemaConstants.SCHEMA_DNI_EXAMPLE)
+    @NotBlank(message = UserConstants.ErrorMessages.DNI_REQUIRED)
+    @Pattern(regexp = UserConstants.Rules.DNI_REGEX, message = UserConstants.ErrorMessages.DNI_INVALID_FORMAT)
+    @Schema(description = UserSchemaConstants.Fields.DNI_DESCRIPTION, example = UserSchemaConstants.Fields.DNI_EXAMPLE)
     private String dni;
 
-    @NotBlank(message = UserConstants.PHONE_REQUIRED_MESSAGE)
-    @Pattern(regexp = UserConstants.PHONE_REGEX, message = UserConstants.PHONE_INVALID_FORMAT_MESSAGE)
-    @Schema(description = UserSchemaConstants.SCHEMA_PHONE_DESCRIPTION, example = UserSchemaConstants.SCHEMA_PHONE_EXAMPLE)
+    @NotBlank(message = UserConstants.ErrorMessages.PHONE_REQUIRED)
+    @Pattern(regexp = UserConstants.Rules.PHONE_REGEX, message = UserConstants.ErrorMessages.PHONE_INVALID_FORMAT)
+    @Schema(description = UserSchemaConstants.Fields.PHONE_DESCRIPTION, example = UserSchemaConstants.Fields.PHONE_EXAMPLE)
     private String phone;
 
-    @NotNull(message = UserConstants.BIRTHDATE_REQUIRED_MESSAGE)
-    @JsonFormat(pattern = UserConstants.DATE_FORMAT)
-    @Schema(description = UserSchemaConstants.SCHEMA_BIRTHDATE_DESCRIPTION, example = UserSchemaConstants.SCHEMA_BIRTHDATE_EXAMPLE, type = "string")
+    @NotNull(message = UserConstants.ErrorMessages.BIRTHDATE_REQUIRED)
+    @JsonFormat(pattern = UserConstants.Rules.DATE_FORMAT)
+    @Schema(description = UserSchemaConstants.Fields.BIRTHDATE_DESCRIPTION, example = UserSchemaConstants.Fields.BIRTHDATE_EXAMPLE, type = "string")
     private LocalDate birthDate;
 
-    @NotBlank(message = UserConstants.EMAIL_REQUIRED_MESSAGE)
-    @Pattern(regexp = UserConstants.EMAIL_REGEX, message = UserConstants.EMAIL_INVALID_FORMAT_MESSAGE)
-    @Schema(description = UserSchemaConstants.SCHEMA_EMAIL_DESCRIPTION, example = UserSchemaConstants.SCHEMA_EMAIL_EXAMPLE)
+    @NotBlank(message = UserConstants.ErrorMessages.EMAIL_REQUIRED)
+    @Pattern(regexp = UserConstants.Rules.EMAIL_REGEX, message = UserConstants.ErrorMessages.EMAIL_INVALID_FORMAT)
+    @Schema(description = UserSchemaConstants.Fields.EMAIL_DESCRIPTION, example = UserSchemaConstants.Fields.EMAIL_EXAMPLE)
     private String email;
 
-    @NotBlank(message = UserConstants.PASSWORD_REQUIRED_MESSAGE)
-    @Schema(description = UserSchemaConstants.SCHEMA_PASSWORD_DESCRIPTION, example = UserSchemaConstants.SCHEMA_PASSWORD_EXAMPLE)
+    @NotBlank(message = UserConstants.ErrorMessages.PASSWORD_REQUIRED)
+    @Schema(description = UserSchemaConstants.Fields.PASSWORD_DESCRIPTION, example = UserSchemaConstants.Fields.PASSWORD_EXAMPLE)
     private String password;
 
 }
